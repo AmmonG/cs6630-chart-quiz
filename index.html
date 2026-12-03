@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -165,10 +165,17 @@ function finish() {
   document.getElementById("trial").className = "hidden";
   document.getElementById("dock").className = "hidden";
   document.getElementById("done").className = "";
-  fetch("https://pulled-conclusion-bruce-insurance.trycloudflare.com/save", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ version: "graduate", trials: record })
+  fetch("save-url.json", { cache: "no-store" }).then(function (response) {
+    if (!response.ok) throw new Error("save config failed");
+    return response.json();
+  }).then(function (config) {
+    var base = String((config && config.saveUrl) || "").replace(/\/+$/, "");
+    if (!base) throw new Error("save config failed");
+    return fetch(base + "/save", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ version: "graduate", trials: record })
+    });
   }).then(function (response) {
     if (!response.ok) throw new Error("save failed");
     return response.json();
